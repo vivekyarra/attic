@@ -11,10 +11,11 @@ and caches it in the `connectors` table; nothing is hardcoded.
 | Pinecone | `attic-home` | semantic search, index `attic`, namespaces `demo`, `family-owner` | keyword search (SQLite FTS5) |
 | Apify | `attic-home` | `apify/rag-web-browser` format research for the Lab | Lab dossier says no research was available |
 | Ollama Cloud | `attic-home`, `attic-lab` | AI-labelled dossier summaries | raw research text only |
-| Anthropic | `attic-lab` | Claude Code on the Lab Sprite (via `deploy/lab_agent_sprite.sh`) | Lab stops at `agent_unavailable` |
+| Anthropic | `attic-lab` | Claude Code on the Lab bench (`attic-shelf-general` carries the `attic-lab` label) | Lab stops at `agent_unavailable` |
 
-Workbenches (`attic-shelf`) get **no** connector grants.
+Grant connectors by **label only**, never "allow all sprites". The workbench label `attic-shelf` gets
+no grants. `attic-shelf-general` also carries `attic-lab`, so it receives only the Lab's grants
+(Anthropic, TypeSafe, Ollama), and its egress is limited to the gateway.
 
-Also create a **Sprites API token scoped to the `attic-` name prefix with a creation cap of 12**
-and store it only at `~/.attic/sprites_token` (mode 0600) on `attic-home`. `/proof` reports its path
-and scope, never its value.
+No Sprites API token is needed: Home drives the workbenches through their bench services with a
+door code (see DECISIONS.md). `/proof` reports that credential by path, never by value.

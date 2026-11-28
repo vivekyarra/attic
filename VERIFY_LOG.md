@@ -1,34 +1,38 @@
 # VERIFY_LOG
 
-Every **VERIFY** item from the spec, what was checked, and the result. "Not run" means it
-needs the live Fly account and has not been checked yet. Code that depends on it degrades
-honestly until it is checked.
+Every **VERIFY** item from the spec, how it was checked, and the result. "Live" means it was checked
+against the real Fly.io platform (org `yarra-vivek`, Sprites CLI 2026-11-03) on 2026-11-28/29.
 
-| # | Item | How to check | Status |
+| # | Item | How it was checked | Result |
 |---|---|---|---|
-| 1 | `GET /v1/gateway/list` shape (`gateway_base_url`, `provider`, `scopes`) | `curl` from attic-home | Not run. The parser walks any JSON and accepts only `https://api.sprites.dev/v1/gateway/<p>/<id>` URLs |
-| 2 | Box `GET /2.0/folders/{id}/items`, `/files/{id}/content` via connector | `/api/sources/box` with a test folder | Not run |
-| 3 | Box upload host routing (`upload.box.com`) | connector detail page | Not run. Upload disabled (DECISIONS) |
-| 4 | TypeSafe `/v1/systemone` request/answer schema, choice and score types | `GET /v1/models`, then one call | Not run. The client parses defensively and raises `JevUnavailable` on any unknown shape |
-| 5 | Pinecone data-plane path through the gateway; hosted embedding model; rerank | list indexes, upsert one record | Not run. FTS5 fallback is always on |
-| 6 | Apify `run-sync-get-dataset-items` via connector within 120 s | one research query | Not run |
-| 7 | Ollama `/v1/models`, `/v1/chat/completions` | list models | Not run |
-| 8 | Claude Code base-URL env vars for the Anthropic connector | gateway docs | Not run |
-| 9 | Sprites REST: exec exit frame `03 <code>` | unit-tested against recorded frames (`tests/test_security.py`) | Logic verified offline; live not run |
-| 10 | Sprites REST: `checkpoints/{id}/restore` stream, `fs/write`, `fs/read`, `policy/network` | Phase 0 spike | Not run |
-| 11 | Does restoring vN delete newer checkpoints? (decides compact mode) | create v1, v2, restore v1, list | Not run. Compact mode uses one pristine checkpoint either way |
-| 12 | Network policy API/CLI | set deny `*` on a bench, run `SpriteClient.probe` | Not run. Remote rescue refuses unless the policy reads deny-all |
-| 13 | `sprite create/exec/labels/config` CLI flags used in `deploy/deploy.sh` | `sprite --help` | Not run |
-| 14 | Ubuntu package names in `workbench/bootstrap/general.sh` | `apt-cache policy` on the image | Not run |
-| 15 | siegfried install (.deb from GitHub releases) | install on a bench | Not run. Identification uses magic bytes + `file(1)` without it |
-| 16 | LibreOffice macro-security config keys | open a macro document headless | Profile written (`DisableMacrosExecution`, `MacroSecurityLevel=3`); not tested live |
-| 17 | Keep-awake lease while jobs run | Tasks API docs | Not run, not implemented |
-| 18 | Ruffle headless export | Ruffle docs | Not run. `flash` returns could-not-rescue |
-| 19 | Python version on the Sprite image | `python3 --version` | Not run. Code targets 3.11+ (tested on 3.11.6) |
-| 20 | Sprite usage/cost API for `/proof` | API docs | Not run. `/proof` shows the asleep count from the Sprite list |
+| 1 | `GET /v1/gateway/list` shape | `curl` from inside `attic-home` | **Live ✓** Top-level keys `connections` and `available`. A connection has `provider`, `gateway_base_url`, `scopes`, `usage_snippet`. `gateway_base_url` may omit a connection id, and the parser accepts both forms. |
+| 2 | Connector provider slugs | same listing (`available`) | **Live ✓** `box`, `typesafe`, `pinecone`, `apify`, `ollama`, `anthropic`, `agentmail`, `assemblyai`, `deepgram` and `huggingface` all exist. |
+| 3 | Box limits and routing | Fly dashboard Box connector page | **Live ✓** Uploads max 50 MiB, no chunked upload. Downloads max 64 MiB per response (use Range). Deletion and sharing are not forwarded. |
+| 4 | Sprites REST: exec exit frame `03 <code>` | docs + unit tests on recorded frames | ✓ `01` stdout, `02` stderr, `03` exit. HTTP 200 alone is not success. |
+| 5 | REST checkpoints / restore / fs / network policy | Fly API docs + `sprite api` | **Live ✓** Create is `POST /v1/sprites/{n}/checkpoint`, restore is `POST …/checkpoints/{id}/restore` (NDJSON `info/complete/error`). `fs/read` and `fs/write` need `workingDir`. Network policy is `POST …/policy/network` with `{"rules":[{"action","domain"}]}`. |
+| 6 | **Does restoring vN delete newer checkpoints?** | create v3, v4 → restore v3 → list | **Live ✓ No.** v4 survives, and Fly adds an automatic `pre-restore` checkpoint. Per-family pristine checkpoints work in compact mode. |
+| 7 | Restore restores the sentinel | sentinel file A/B test | **Live ✓** A full CLI restore took about 20 s. |
+| 8 | **`/tmp` is outside the checkpoint** | a file written to `/tmp` survived a restore | **Live ✓ (gotcha)** Jobs are staged in `~/jobs`, inside the overlay. |
+| 9 | Self-restore from inside a Sprite | `sprite-env checkpoints restore vN` from exec | **Live ✓** It returns immediately and restarts the environment on the checkpoint. This is the basis of the bench model. |
+| 10 | Network policy enforcement | `/proof` probe from the workbench | **Live ✓** With deny `*`: external DNS and TCP fail. With allow `api.sprites.dev` + deny `*`: the gateway answers 200 and external hosts stay blocked. |
+| 11 | `sprite-env services create` flags | used in `deploy/deploy.sh` | **Live ✓** `--cmd`, comma-separated `--args`/`--env`, `--dir`, `--http-port`, `--duration`. Only one HTTP-port service per Sprite. |
+| 12 | CLI: `create --skip-console`, `config update --label/--clear-labels/--url-auth public`, `--json list`, `exec --stdin/--no-stdin`, `api <path> -- <curl args>` | `deploy/deploy.sh` run | **Live ✓** On Git Bash, set `MSYS_NO_PATHCONV=1` or `sprite api` paths get mangled. |
+| 13 | Package names on the image (Ubuntu 26.04) | `apt-cache policy` on the workbench | **Live ✓** All exist except `p7zip-full`, which is replaced by `7zip`. LibreOffice 26.2, libwpd/libwps/libmwaw tools, tesseract 5.5, ffmpeg 8, mdbtools, unar, dosbox-x, xvfb, x11vnc, novnc, websockify. |
+| 14 | Python on the image | `python3 --version` | **Live ✓** `python3` on PATH is pyenv 3.13 without Pillow; `/usr/bin/python3` is 3.14 with python3-pil. Services use `/usr/bin/python3`, and the eval now fails loudly if Pillow is missing. |
+| 15 | Free-plan Sprite limit | Fly dashboard | **Live ✓** 3 Sprites: `attic-home`, `attic-shelf-general` (also the Lab), `attic-shelf-dos`. |
+| 16 | Claude Code on Sprites | `which claude` | **Live ✓** 2.1.319 is preinstalled at `~/.local/bin/claude`. |
+| 17 | Live emulation through the Sprite proxy | WebSocket handshake + browser | **Live ✓** `101 Switching Protocols` through `fly.io` and DOSBox-X rendered in noVNC. |
+| 18 | TypeSafe `/v1/systemone` schema | needs a TypeSafe connector | **Pending connector.** The client parses defensively and raises `JevUnavailable` on any unknown shape. |
+| 19 | Pinecone data-plane routing | needs a Pinecone connector | **Pending connector.** FTS5 fallback is always on. |
+| 20 | Apify / Ollama via gateway | needs connectors | **Pending connector.** |
+| 21 | Claude Code via the Anthropic connector | needs an Anthropic connector | **Pending connector.** The bench sets `ANTHROPIC_BASE_URL=<gateway_base_url>` and a placeholder key. |
+| 22 | siegfried | not installed | Identification uses magic bytes + `file(1)`; the PUID stays null. |
+| 23 | Keep-awake (Tasks API) | docs: `POST /v1/tasks` on `/.sprite/api.sock` | Documented. Not needed yet: jobs are short and inbound HTTP keeps Home awake. |
 
-## Verified offline (this repo)
+## Live results
 
-- 42 tests: corpus outcomes, false-faithful guard (no reference → never `rescued`), WAV header repair, ZIP traversal and bomb limits, owner/demo isolation, rate limits, Jev outage backoff, Lab evaluate → promote → re-rescue → warm rescue, keyscan, exec exit-frame parsing.
-- `make eval`: ATTIC false-faithful = 0 on 11 ground-truth files; naive baseline = 5.
-- `make keyscan`: 0 findings in the source tree.
+- Home: https://attic-home-b64rk.sprites.app (mode `sprite`). `/proof` passes every check except connectors (none granted yet).
+- A demo rescue of `VOICEMAIL_BROKEN.WAV` ran Home → `attic-shelf-general` → Home and came back `rescued`, with every PCM sample verified. The bench restored pristine afterwards.
+- `make eval` on the live workbench with real LibreOffice: ATTIC faithful 82%, **false-faithful 0**. soffice-on-everything managed 27%; the naive script 55% with 5 false-faithful.
+- Open live: `OKAFOR.COM` (a real 16-bit DOS program from the corpus) runs in DOSBox-X on `attic-shelf-dos`, viewed in the browser.
+- 47 offline tests pass, including Home ↔ bench over real HTTP with a simulated self-restore and the Lab agent round trip.

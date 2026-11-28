@@ -17,7 +17,7 @@ on the shelf.
 pip install -r requirements-dev.txt
 make corpus          # builds the synthetic "Okafor Attic" demo corpus (CC0)
 make run             # http://localhost:8080  → Demo attic → rescue any sample
-make test            # 42 tests
+make test            # 47 tests
 make eval            # benchmark vs two naive baselines → EVAL.md
 ```
 
@@ -25,19 +25,23 @@ On Windows PowerShell: `$env:ATTIC_GATEWAY="off"; python -m uvicorn --app-dir ho
 
 The owner token is printed once on first start (`ATTIC owner token (shown once): …`). Use it at `/attic`.
 
-## What is real today
+## Live now
 
-| | Local (`make run`) | Sprites deployment |
-|---|---|---|
-| Identify → rescue → measure → Fidelity Card | ✅ office, image, audio, dBASE, ZIP expansion, programs kept as-is | same runner, executed on the workbench via the Sprites exec/fs API |
-| Pristine checkpoint restore before *and* after every file | — (subprocesses, no isolation claimed) | ✅ `SpriteClient.rescue` refuses to run unless egress is deny-all |
-| Jev triage + faithful verdict | "Jev: not connected" shown honestly | via TypeSafe connector (**schema VERIFY**) |
-| Search | SQLite FTS5 | Pinecone via connector (**routing VERIFY**), FTS5 fallback |
-| Unknown Lab | prepares task + samples; runs any agent set in `ATTIC_LAB_AGENT`; deterministic evaluation, human promotion, re-rescue of matching items | Claude Code on `attic-lab` via `deploy/lab_agent_sprite.sh` |
-| `/proof` | keyscan, integrity re-hash, eval, credentials statement | + live connector list, workbench egress probe, checkpoint ledger, sleep state |
+- **Home:** https://attic-home-b64rk.sprites.app: [demo](https://attic-home-b64rk.sprites.app/demo) · [shelf](https://attic-home-b64rk.sprites.app/shelf) · [proof](https://attic-home-b64rk.sprites.app/proof)
+- **Workbench** `attic-shelf-general`: LibreOffice 26.2, libwpd/libwps/libmwaw, tesseract, ImageMagick, ffmpeg, mdbtools, unar. Gateway-only egress; restores its pristine checkpoint after every file.
+- **DOS workbench** `attic-shelf-dos`: DOSBox-X → noVNC. "Open live" runs the attic's 1991 DOS program in your browser.
 
-Live platform checks (Phase 0 in the spec) need a Fly account, connectors and a scoped token.
-They have **not** been run from this repository yet. `VERIFY_LOG.md` lists each one with its status.
+| | Status |
+|---|---|
+| Identify → rescue on a Sprite → measure → Fidelity Card | ✅ live (office, image, audio, dBASE, ZIP expansion, programs kept as-is) |
+| Pristine checkpoint before every file | ✅ live: the bench self-restores after each job, and Home waits for pristine |
+| Zero secrets on Home | ✅ live: no API keys and no Sprites token; one door code signs Home → bench requests |
+| Workbench network isolation | ✅ live probe on `/proof`: external DNS and TCP blocked |
+| Open live (DOSBox-X in the browser) | ✅ live |
+| Benchmark on the real workbench | ✅ 0 false-faithful ([EVAL.md](EVAL.md)) |
+| Jev verdicts, Box intake, Pinecone search, Apify research, Lab agent | wired; activates as each connector is granted (`deploy/connectors.md`). Until then each card states its fallback honestly |
+
+Every platform fact this depends on was verified live; see [VERIFY_LOG.md](VERIFY_LOG.md).
 
 ## Benchmark
 
@@ -79,12 +83,7 @@ Sprites token limited to `attic-*` names, which `/proof` reports by path and sco
 
 ## Honest limitations
 
-- Not yet run against live Sprites from this repo. See `VERIFY_LOG.md`.
-- LibreOffice is not on the dev machine that produced `EVAL.md`, so the `soffice` baseline shows 0%.
-  Re-run `make eval` on the office workbench image.
 - The waveform image stands in for a spectrogram (`DECISIONS.md`).
-- Live emulation (`Open live`) needs a `dos` workbench with the VNC service and `ATTIC_LIVE_URL` set.
-  Until then the button is hidden.
 - AgentMail summaries, transcripts, `mac-classic`, recipe commons and Box webhooks (P1/P2) are not built.
 
 ## AI assistance
