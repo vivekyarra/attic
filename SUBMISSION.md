@@ -24,7 +24,8 @@ Record the screen at 1080p. Use the phone for shots 4 and 6 if you can: judges l
 | 35–45 s | `/demo` → **REUNION_NOTE.RTF** → card says *partial* | "When ATTIC can't prove something, it says so. Text verified, styling not, so: partial." |
 | 45–60 s | `/demo` → **OKAFOR.COM** → **Open live** → DOSBox in the browser | "A 1991 DOS program, running live in DOSBox on a Sprite, in my browser." |
 | 60–75 s | `/proof`: scroll the green checks | "Zero API keys on any Sprite. Workbenches can't reach the internet: this probe runs live. Originals re-hashed. Benchmark: zero false claims, against five for a naive script." |
-| 75–85 s | `/shelf` | "Every format family gets a computer, checkpointed and asleep, costing nothing until the next file arrives." |
+| 72–78 s | Box web app: `ATTIC — Rescued/Okafor Attic/LETTER_TO_RUTH.WPD/` | "And it all lands back in your Box, with a provenance sidecar next to every file." |
+| 78–85 s | `/shelf` | "Every format family gets a computer, checkpointed and asleep, costing nothing until the next file arrives." |
 | 85–90 s | logo | "ATTIC. Every file your family can't open anymore gets a computer that can still open it. #Hacksgiving @flydotio" |
 
 Tip: open each demo item once before recording, so the Sprites are warm and the shots are snappy.

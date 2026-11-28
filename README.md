@@ -39,7 +39,8 @@ The owner token is printed once on first start (`ATTIC owner token (shown once):
 | Workbench network isolation | ✅ live probe on `/proof`: external DNS and TCP blocked |
 | Open live (DOSBox-X in the browser) | ✅ live |
 | Benchmark on the real workbench | ✅ 0 false-faithful ([EVAL.md](EVAL.md)) |
-| Jev verdicts, Box intake, Pinecone search, Apify research, Lab agent | wired; activates as each connector is granted (`deploy/connectors.md`). Until then each card states its fallback honestly |
+| Box intake and delivery to `ATTIC — Rescued/` | ✅ live through the Box connector; delivered copies re-verified by hash |
+| Jev verdicts, Pinecone search, Apify research, Lab agent | wired; activates as each connector is granted (`deploy/connectors.md`). Until then each card states its fallback honestly |
 
 Every platform fact this depends on was verified live; see [VERIFY_LOG.md](VERIFY_LOG.md).
 
