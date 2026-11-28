@@ -82,3 +82,22 @@ def test_bench_agent_round_trip(bench, tmp_path, monkeypatch):
         time.sleep(0.2)
     assert state["status"] == "done" and "ATTIC-NOTE" in state["decode.py"]
     assert client.wait_pristine(20)["pristine"]  # collected → bench restored itself
+
+
+def test_learned_decoder_travels_with_job(bench, tmp_path):
+    import json as _json
+    from pathlib import Path
+    fixtures = Path(__file__).parent / "fixtures"
+    learned = tmp_path / "learned" / "lab-415454"
+    learned.mkdir(parents=True)
+    import subprocess
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    (ws / "TASK.md").write_text("x")
+    subprocess.run([sys.executable, str(fixtures / "fake_agent.py"), str(ws)], check=True, capture_output=True)
+    (learned / "decode.py").write_text((ws / "decode.py").read_text())
+    (learned / "manifest.json").write_text(_json.dumps({"key": "lab-415454", "magic_hex": "415454", "version": 1}))
+    client, _ = bench
+    corpus = Path(__file__).resolve().parents[1] / "corpus" / "files"
+    result = client.rescue(corpus / "MYSTERY.ANT", tmp_path / "out", None, learned_dir=tmp_path / "learned")
+    assert result["outcome"] == "partial" and "reunion" in (tmp_path / "out" / "decoded.txt").read_text()

@@ -91,14 +91,32 @@ class BenchClient:
             time.sleep(2)
         raise BenchError("The workbench did not return to its pristine checkpoint in time.")
 
-    def rescue(self, input_path, output_dir, expected=None):
+    supports_learned = True
+
+    @staticmethod
+    def _learned_bundle(learned_dir):
+        if not learned_dir or not any(Path(learned_dir).glob("*/manifest.json")):
+            return None
+        import io
+        import tarfile
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+            for manifest in Path(learned_dir).glob("*/manifest.json"):
+                for name in ("manifest.json", "decode.py"):
+                    archive.add(manifest.parent / name, arcname=f"{manifest.parent.name}/{name}")
+        return base64.b64encode(buffer.getvalue()).decode()
+
+    def rescue(self, input_path, output_dir, expected=None, learned_dir=None):
         source = Path(input_path)
         data = source.read_bytes()
         if len(data) > MAX_INPUT:
             raise BenchError("This file exceeds the remote conversion byte limit.")
         self.wait_pristine()
-        reply = self._call("POST", "/rescue", {"name": source.name, "data_b64": base64.b64encode(data).decode(),
-                                               "expected": expected}, timeout=330)
+        payload = {"name": source.name, "data_b64": base64.b64encode(data).decode(), "expected": expected}
+        bundle = self._learned_bundle(learned_dir)
+        if bundle:
+            payload["learned_tar_b64"] = bundle
+        reply = self._call("POST", "/rescue", payload, timeout=330)
         result, files = reply["result"], reply.get("files", {})
         destination = Path(output_dir)
         destination.mkdir(parents=True, exist_ok=True)
@@ -158,4 +176,5 @@ class LiveClient:
                 data = json.loads(response.read(65536))
         except (HTTPError, URLError, OSError, ValueError):
             raise BenchError("The live workbench did not start a session.") from None
-        return {"url": self.url + data["view_path"], "expires_in_s": data.get("expires_in_s"), "program": data.get("program")}
+        return {"url": self.url + data["view_path"], "expires_in_s": data.get("expires_in_s"), "program": data.get("program"),
+                "tools": data.get("tools"), "pristine_checkpoint": data.get("pristine_checkpoint")}

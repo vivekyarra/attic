@@ -1,6 +1,7 @@
 """Everything /proof shows, computed live from the ledger, the filesystem and the platform."""
 
 import json
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -74,7 +75,13 @@ def build(service):
 
     if service.remote:
         try:
-            probe = service.remote.probe(service.remote.workbench)
+            # Probing wakes the workbench, so a probe result is reused for 10 minutes and shown with its time.
+            cached = getattr(service, "_probe_cache", None)
+            if cached and time.time() - cached[0] < 600:
+                probe = cached[1]
+            else:
+                probe = {**service.remote.probe(service.remote.workbench), "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+                service._probe_cache = (time.time(), probe)
             blocked = not probe["external_dns"] and not probe["external_tcp"]
             checks.append(_check("network", f"Workbench egress ({probe['name']})", "pass" if blocked else "fail", probe))
         except Exception as exc:

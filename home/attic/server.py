@@ -207,6 +207,9 @@ def create_app(data_dir=None, start_worker=True):
         except BenchError as exc:
             raise HTTPException(502, str(exc)) from None
         service.ledger.note(item_id, f"Opened live in DOSBox-X on the dos workbench ({session['program']})")
+        service.ledger.shelve("attic-shelf-dos", "dos", "sprite", session.get("tools") or {"DOSBox-X": "installed"},
+                              checkpoint_id=session.get("pristine_checkpoint"),
+                              comment="opener: dos | live: DOSBox-X → noVNC | restores pristine after each session")
         return session
 
     @app.get("/files/{item_id}/{kind}")
@@ -295,7 +298,9 @@ def create_app(data_dir=None, start_worker=True):
     def shelf():
         shelves = service.ledger.shelves()
         live = bool(os.environ.get("ATTIC_LIVE_URL")) and service.remote is not None
-        if service.remote:
+        if service.remote and type(service.remote).__name__ == "SpriteClient":
+            # The token client reads status from the Fly API without waking anything. The bench client would
+            # have to wake each workbench to ask, so with it the shelf renders from Home's own ledger.
             try:
                 status = {s["name"]: s["status"] for s in service.remote.shelves()}
                 for shelf_row in shelves:

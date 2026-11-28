@@ -272,7 +272,16 @@ class Handler(BaseHTTPRequestHandler):
             argv = [sys.executable, "-m", "workbench.runner", str(source), str(out)]
             if request.get("expected") is not None:
                 argv += ["--expected", str(request["expected"])]
-            env = {**os.environ, "ATTIC_LEARNED_DIR": str(Path.home() / "learned")}
+            learned = Path.home() / "learned"
+            if request.get("learned_tar_b64"):
+                # Decoders promoted on Home travel with the job; the self-restore removes them afterwards.
+                import io
+                import tarfile
+                learned = job / "learned"
+                learned.mkdir()
+                with tarfile.open(fileobj=io.BytesIO(base64.b64decode(request["learned_tar_b64"])), mode="r:gz") as archive:
+                    archive.extractall(learned, filter="data")
+            env = {**os.environ, "ATTIC_LEARNED_DIR": str(learned)}
             started = time.time()
             subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, timeout=300, stdin=subprocess.DEVNULL)
             result = json.loads((out / "attic.json").read_text(encoding="utf-8"))
