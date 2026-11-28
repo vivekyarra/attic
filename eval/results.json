@@ -5,21 +5,21 @@
       "open_rate": 0.9090909090909091,
       "faithful_rate": 0.8181818181818182,
       "false_faithful": 0,
-      "median_seconds": 0.1842
+      "median_seconds": 0.1431
     },
     "soffice_everything": {
       "files": 11,
-      "open_rate": 0.0,
-      "faithful_rate": 0.0,
+      "open_rate": 0.2727272727272727,
+      "faithful_rate": 0.2727272727272727,
       "false_faithful": 0,
-      "median_seconds": 0.0
+      "median_seconds": 0.6023
     },
     "naive_script": {
       "files": 11,
       "open_rate": 1.0,
       "faithful_rate": 0.5454545454545454,
       "false_faithful": 5,
-      "median_seconds": 0.0039
+      "median_seconds": 0.0005
     }
   },
   "per_file": {
@@ -29,156 +29,156 @@
         "claimed_faithful": true,
         "outcome": "rescued",
         "ground_truth_ok": true,
-        "seconds": 0.29815330007113516
+        "seconds": 1.515603338999881
       },
       "recipe-rtf": {
         "opened": true,
         "claimed_faithful": true,
         "outcome": "rescued",
         "ground_truth_ok": true,
-        "seconds": 0.18415969994384795
+        "seconds": 1.1308807880000131
       },
       "note-rtf-bold": {
         "opened": true,
         "claimed_faithful": false,
         "outcome": "partial",
         "ground_truth_ok": true,
-        "seconds": 0.1959682999877259
+        "seconds": 1.2928405749999001
       },
       "photo-pcx24": {
         "opened": true,
         "claimed_faithful": true,
         "outcome": "rescued",
         "ground_truth_ok": true,
-        "seconds": 0.1900512999854982
+        "seconds": 0.1431135389998417
       },
       "photo-pcx8": {
         "opened": true,
         "claimed_faithful": true,
         "outcome": "rescued",
         "ground_truth_ok": true,
-        "seconds": 0.12249270000029355
+        "seconds": 0.028127572999892436
       },
       "scan-tga": {
         "opened": true,
         "claimed_faithful": true,
         "outcome": "rescued",
         "ground_truth_ok": true,
-        "seconds": 0.12630900007206947
+        "seconds": 0.031654285000058735
       },
       "scan-tga-rle": {
         "opened": true,
         "claimed_faithful": true,
         "outcome": "rescued",
         "ground_truth_ok": true,
-        "seconds": 0.12981670000590384
+        "seconds": 0.02884542399988277
       },
       "voicemail-wav": {
         "opened": true,
         "claimed_faithful": true,
         "outcome": "rescued",
         "ground_truth_ok": true,
-        "seconds": 0.2672766000032425
+        "seconds": 0.22205996499997127
       },
       "voicemail-broken": {
         "opened": true,
         "claimed_faithful": true,
         "outcome": "rescued",
         "ground_truth_ok": true,
-        "seconds": 0.2408066000789404
+        "seconds": 0.15978604600013568
       },
       "family-dbf": {
         "opened": true,
         "claimed_faithful": true,
         "outcome": "rescued",
         "ground_truth_ok": true,
-        "seconds": 0.13465830008499324
+        "seconds": 0.03387963600016519
       },
       "mystery-note": {
         "opened": false,
         "claimed_faithful": false,
         "outcome": "could_not_rescue",
         "ground_truth_ok": false,
-        "seconds": 0.1120578000554815
+        "seconds": 0.032283245000144234
       }
     },
     "soffice_everything": {
       "letter-wpd": {
-        "opened": false,
-        "claimed_faithful": false,
-        "ground_truth_ok": false,
-        "seconds": 6.00004568696022e-06,
-        "tool_available": false
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": true,
+        "seconds": 0.6666135769996799,
+        "tool_available": true
       },
       "recipe-rtf": {
-        "opened": false,
-        "claimed_faithful": false,
-        "ground_truth_ok": false,
-        "seconds": 5.400041118264198e-06,
-        "tool_available": false
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": true,
+        "seconds": 0.5351501249997455,
+        "tool_available": true
       },
       "note-rtf-bold": {
-        "opened": false,
-        "claimed_faithful": false,
-        "ground_truth_ok": false,
-        "seconds": 4.400033503770828e-06,
-        "tool_available": false
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": true,
+        "seconds": 0.6023314060003031,
+        "tool_available": true
       },
       "photo-pcx24": {
         "opened": false,
         "claimed_faithful": false,
         "ground_truth_ok": false,
-        "seconds": 4.100031219422817e-06,
-        "tool_available": false
+        "seconds": 0.2869140470002094,
+        "tool_available": true
       },
       "photo-pcx8": {
         "opened": false,
         "claimed_faithful": false,
         "ground_truth_ok": false,
-        "seconds": 3.400025889277458e-06,
-        "tool_available": false
+        "seconds": 0.28340907500023604,
+        "tool_available": true
       },
       "scan-tga": {
         "opened": false,
         "claimed_faithful": false,
         "ground_truth_ok": false,
-        "seconds": 3.5999109968543053e-06,
-        "tool_available": false
+        "seconds": 0.29583188100014013,
+        "tool_available": true
       },
       "scan-tga-rle": {
         "opened": false,
         "claimed_faithful": false,
         "ground_truth_ok": false,
-        "seconds": 3.400025889277458e-06,
-        "tool_available": false
+        "seconds": 0.293031099000018,
+        "tool_available": true
       },
       "voicemail-wav": {
         "opened": false,
         "claimed_faithful": false,
         "ground_truth_ok": false,
-        "seconds": 4.100031219422817e-06,
-        "tool_available": false
+        "seconds": 60.05224655600023,
+        "tool_available": true
       },
       "voicemail-broken": {
         "opened": false,
         "claimed_faithful": false,
         "ground_truth_ok": false,
-        "seconds": 2.800021320581436e-06,
-        "tool_available": false
+        "seconds": 60.06142234800018,
+        "tool_available": true
       },
       "family-dbf": {
         "opened": false,
         "claimed_faithful": false,
         "ground_truth_ok": false,
-        "seconds": 3.2999087125062943e-06,
-        "tool_available": false
+        "seconds": 60.04780506199995,
+        "tool_available": true
       },
       "mystery-note": {
         "opened": false,
         "claimed_faithful": false,
         "ground_truth_ok": false,
-        "seconds": 3.300025127828121e-06,
-        "tool_available": false
+        "seconds": 60.061394595000365,
+        "tool_available": true
       }
     },
     "naive_script": {
@@ -186,70 +186,70 @@
         "opened": true,
         "claimed_faithful": true,
         "ground_truth_ok": false,
-        "seconds": 0.003016000031493604
+        "seconds": 0.0002538399999139074
       },
       "recipe-rtf": {
         "opened": true,
         "claimed_faithful": true,
         "ground_truth_ok": false,
-        "seconds": 0.037458600010722876
+        "seconds": 0.00016538999989279546
       },
       "note-rtf-bold": {
         "opened": true,
         "claimed_faithful": true,
         "ground_truth_ok": false,
-        "seconds": 0.00301510002464056
+        "seconds": 0.0001494299999649229
       },
       "photo-pcx24": {
         "opened": true,
         "claimed_faithful": true,
         "ground_truth_ok": true,
-        "seconds": 0.002405200037173927
+        "seconds": 0.0009284500001740525
       },
       "photo-pcx8": {
         "opened": true,
         "claimed_faithful": true,
         "ground_truth_ok": true,
-        "seconds": 0.004009400028735399
+        "seconds": 0.0006090799997764407
       },
       "scan-tga": {
         "opened": true,
         "claimed_faithful": true,
         "ground_truth_ok": true,
-        "seconds": 0.002436599927023053
+        "seconds": 0.0007275399998434295
       },
       "scan-tga-rle": {
         "opened": true,
         "claimed_faithful": true,
         "ground_truth_ok": true,
-        "seconds": 0.0024132999824360013
+        "seconds": 0.0005416799999693467
       },
       "voicemail-wav": {
         "opened": true,
         "claimed_faithful": true,
         "ground_truth_ok": true,
-        "seconds": 0.061136300093494356
+        "seconds": 0.05886307799983115
       },
       "voicemail-broken": {
         "opened": true,
         "claimed_faithful": true,
         "ground_truth_ok": true,
-        "seconds": 0.06395430001430213
+        "seconds": 0.058029927000006865
       },
       "family-dbf": {
         "opened": true,
         "claimed_faithful": true,
         "ground_truth_ok": false,
-        "seconds": 0.015393099980428815
+        "seconds": 0.00018221000027551781
       },
       "mystery-note": {
         "opened": true,
         "claimed_faithful": true,
         "ground_truth_ok": false,
-        "seconds": 0.0038518999936059117
+        "seconds": 0.00014562000023943256
       }
     }
   },
-  "generated_at": "2026-11-28T19:51:17Z",
-  "soffice_available": false
+  "generated_at": "2026-11-28T20:40:32Z",
+  "soffice_available": true
 }
