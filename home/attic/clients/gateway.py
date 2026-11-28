@@ -14,7 +14,8 @@ API_ORIGIN = "https://api.sprites.dev"
 GATEWAY = f"{API_ORIGIN}/v1/gateway"
 _PROVIDER = r"[a-z][a-z0-9_-]{0,60}"
 _CONNECTION = r"[a-zA-Z0-9_-]{1,128}"
-_GATEWAY_PATH = re.compile(rf"/v1/gateway/({_PROVIDER})/({_CONNECTION})/?")
+# gateway_base_url is /v1/gateway/<provider> or /v1/gateway/<provider>/<connection_id> (both seen in Fly docs).
+_GATEWAY_PATH = re.compile(rf"/v1/gateway/({_PROVIDER})(?:/({_CONNECTION}))?/?")
 _SCOPE = re.compile(r"[a-zA-Z0-9_.:/-]{1,80}")
 _MAX_DISCOVERY = 2 * 1024 * 1024
 
@@ -69,9 +70,8 @@ def _connections(payload):
             match = _GATEWAY_PATH.fullmatch(parts.path)
             if parts.scheme == "https" and parts.netloc == "api.sprites.dev" and match:
                 route_provider, identifier = match.groups()
-                connection = Connection(
-                    route_provider, identifier, f"{GATEWAY}/{route_provider}/{identifier}", scopes
-                )
+                base = f"{GATEWAY}/{route_provider}" + (f"/{identifier}" if identifier else "")
+                connection = Connection(route_provider, identifier or "", base, scopes)
                 key = (route_provider, identifier)
                 if key not in connections or len(connections[key].scopes) < len(scopes):
                     connections[key] = connection

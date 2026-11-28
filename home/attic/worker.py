@@ -89,6 +89,9 @@ class RescueService:
         try:
             from .clients.sprites import SpriteClient
             self.remote = SpriteClient.from_env()
+            if self.remote is None:
+                from .clients.bench import BenchClient
+                self.remote = BenchClient.from_env()
         except Exception:
             self.remote = None
             self.remote_config_error = True
@@ -195,7 +198,8 @@ class RescueService:
     def _rescue(self, job, original, attempt, expected, triage):
         os.environ["ATTIC_LEARNED_DIR"] = str(self.learned)
         if self.remote:
-            self.ledger.note(job["id"], f"Restoring pristine checkpoint on {self.remote.workbench}")
+            self.ledger.note(job["id"], f"Waiting for {self.remote.workbench} to report its pristine checkpoint; "
+                                        "it restores itself again after this job")
             measured = self.remote.rescue(original, attempt, expected)
             measured.setdefault("mode", "sprite")
             return measured

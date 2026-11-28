@@ -41,9 +41,9 @@ def _checked_id(value):
 
 class BoxClient:
     def __init__(self, connection):
-        if connection.provider != "box" or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", connection.connection_id):
+        if connection.provider != "box" or not connection.base_url.startswith(f"{GATEWAY}/box"):
             raise BoxError("The selected connector is not a valid Box connection.")
-        self.base_url = f"{GATEWAY}/box/{connection.connection_id}"
+        self.base_url = connection.base_url
 
     @classmethod
     def from_discovery(cls, discovery):

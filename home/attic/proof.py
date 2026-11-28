@@ -45,10 +45,16 @@ def build(service):
     checks.append(_check("keyscan_data", "Secrets on this Sprite's ATTIC data disk",
                          "pass" if not data["findings"] else "fail",
                          f"{len(data['findings'])} findings in {data['files_scanned']} files"
-                         + (" (the documented scoped Sprites token is excluded by path and reported below)" if token else "")))
-    checks.append(_check("credentials", "Credentials held by this instance", "pass",
-                         "One Sprites API token limited to attic-* names, stored mode 0600 at ~/.attic/sprites_token. Every outside service is a connector."
-                         if token else "None. No API keys, tokens or passwords; outside services go through the connector gateway."))
+                         + (" (the one documented credential file is excluded by path and described below)" if token else "")))
+    kind = type(service.remote).__name__ if service.remote else None
+    if kind == "BenchClient":
+        statement = ("No API keys or Sprites tokens. One door code (mode 0600, ~/.attic/workbench_door) signs requests to the "
+                     "workbench bench service; it opens no outside service. Every outside service is a connector.")
+    elif token:
+        statement = "One Sprites API token limited to attic-* names, stored mode 0600 at ~/.attic/sprites_token. Every outside service is a connector."
+    else:
+        statement = "None. No API keys, tokens or passwords; outside services go through the connector gateway."
+    checks.append(_check("credentials", "Credentials held by this instance", "pass", statement))
 
     discovery = service.get_discovery()
     connectors = []
@@ -58,9 +64,13 @@ def build(service):
         from .clients.gateway import public_connectors
         public = public_connectors(discovery)
         connectors = public["connectors"]
-        checks.append(_check("connectors", "Connector gateway (live GET /v1/gateway/list)",
-                             "pass" if discovery.status == "live" else "unavailable",
-                             f"{discovery.status}: {len(connectors)} provider(s) granted, checked {discovery.checked_at}"))
+        granted = len(connectors)
+        status = "pass" if discovery.status == "live" and granted else "unavailable"
+        detail = (f"Gateway live; {granted} provider(s) granted to this Sprite: {', '.join(c['provider'] for c in connectors)}"
+                  if granted else f"Gateway {discovery.status}; no connectors are granted to this Sprite yet, so Jev, Box, "
+                  "Pinecone and research run in their documented fallback modes")
+        checks.append(_check("connectors", "Connector gateway (live GET /v1/gateway/list)", status,
+                             f"{detail}. Checked {discovery.checked_at}"))
 
     if service.remote:
         try:

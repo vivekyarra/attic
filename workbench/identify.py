@@ -24,6 +24,7 @@ FORMAT_LOOKUP = {
     ".mid": ("av-legacy", "MIDI", "audio/midi"),
     ".swf": ("flash", "Shockwave Flash", "application/x-shockwave-flash"),
     ".img": ("dos", "Disk image", "application/octet-stream"),
+    ".com": ("dos", "DOS program (.COM)", "application/x-dosexec"),
     ".ima": ("dos", "Floppy disk image", "application/octet-stream"),
     ".sit": ("archive-legacy", "StuffIt", "application/x-stuffit"),
     ".hqx": ("archive-legacy", "BinHex", "application/mac-binhex40"),

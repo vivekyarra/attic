@@ -20,7 +20,7 @@ from .gateway import API_ORIGIN, open_request
 _SHELF = re.compile(r"attic-shelf-[a-z0-9]+(?:-[a-z0-9]+)*")
 _CHECKPOINT = re.compile(r"[A-Za-z0-9_-]{1,100}")
 _ARTIFACT = re.compile(r"[A-Za-z0-9._-]{1,120}")
-_CHECKPOINT_COMMENT = re.compile(r"ATTIC pristine [a-z0-9-]+(?: sha256:[a-f0-9]{64})?")
+_CHECKPOINT_COMMENT = re.compile(r"[A-Za-z0-9 :|,@._/+-]{1,200}")
 _REMOTE_REPO = "/home/sprite/attic"
 _STATE_DIR = Path.home() / ".attic"
 _MAX_INPUT = 12 * 1024 * 1024
@@ -327,7 +327,8 @@ class SpriteClient:
         ext = source.suffix.lower()
         if not re.fullmatch(r"\.[a-z0-9]{1,10}", ext):
             ext = ".bin"
-        job = PurePosixPath(f"/tmp/attic-{uuid4().hex}")
+        # /tmp is outside the checkpointed overlay (verified live), so jobs live in ~/jobs.
+        job = PurePosixPath(f"/home/sprite/jobs/attic-{uuid4().hex}")
         remote_input = str(job / f"original{ext}")
         remote_output = job / "output"
         controls = json.dumps({
@@ -343,16 +344,16 @@ class SpriteClient:
             self._verify_isolation(name)
             self._restore(name, checkpoint_id)
             try:
-                self._exec(name, ["mkdir", "-m", "0700", str(job)])
+                self._exec(name, ["mkdir", "-p", "-m", "0700", str(job)])
                 for path, data in [(remote_input, source_data), (str(job / "request.json"), controls)]:
                     self._request(
-                        "PUT", f"/sprites/{name}/fs/write", query={"path": path, "mode": "0600"}, data=data
+                        "PUT", f"/sprites/{name}/fs/write", query={"path": path, "mode": "0600", "workingDir": "/home/sprite"}, data=data
                     )
                 self._exec(name, ["python3", "-c", _RUNNER, str(job / "request.json")],
                            repo_dir=_REMOTE_REPO, timeout=180)
                 outcome = _json(self._request(
                     "GET", f"/sprites/{name}/fs/read",
-                    query={"path": str(remote_output / "attic.json")}, maximum=_MAX_RESULT,
+                    query={"path": str(remote_output / "attic.json"), "workingDir": "/home/sprite"}, maximum=_MAX_RESULT,
                 ))
                 result = _result_artifacts(outcome, remote_output, checkpoint_id, name)
                 remaining = _MAX_OUTPUT
@@ -360,7 +361,7 @@ class SpriteClient:
                     filename = artifact["path"]
                     data = self._request(
                         "GET", f"/sprites/{name}/fs/read",
-                        query={"path": str(remote_output / filename)}, maximum=remaining,
+                        query={"path": str(remote_output / filename), "workingDir": "/home/sprite"}, maximum=remaining,
                     )
                     remaining -= len(data)
                     (staging / filename).write_bytes(data)

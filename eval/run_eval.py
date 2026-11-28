@@ -33,6 +33,7 @@ def norm(text):
 
 def ground_truth_ok(path: Path, expected: str) -> bool:
     """Does this output file reproduce the reference exactly?"""
+    from PIL import Image  # noqa: F401  verification needs Pillow; fail loudly instead of reporting "not verified"
     try:
         suffix = path.suffix.lower()
         if not expected.startswith("sha256:"):
@@ -90,8 +91,12 @@ def run_soffice(work: Path):
         started = time.perf_counter()
         produced = []
         if binary:
-            subprocess.run([binary, "--headless", "--convert-to", "odt", "--outdir", str(out), str(ROOT / "corpus" / row["file"])],
-                           capture_output=True, timeout=120)
+            profile = (work / "soffice-profile").as_uri()
+            try:
+                subprocess.run([binary, f"-env:UserInstallation={profile}", "--headless", "--convert-to", "odt", "--outdir", str(out),
+                                str(ROOT / "corpus" / row["file"])], capture_output=True, timeout=60, stdin=subprocess.DEVNULL)
+            except subprocess.TimeoutExpired:
+                pass  # a hung converter is a failed open for the baseline
             produced = list(out.glob("*.odt"))
         results[row["id"]] = {"opened": bool(produced), "claimed_faithful": bool(produced),
                               "ground_truth_ok": any(ground_truth_ok(p, row["expected_text_or_hash"]) for p in produced),

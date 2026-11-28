@@ -150,6 +150,12 @@ def attic_note(text: str) -> bytes:
     return b"ATTIC-NOTE\x1a" + b"\x01" + struct.pack("<I", len(body)) + body
 
 
+def dos_com(message: str) -> bytes:
+    """A real 16-bit DOS .COM program: print a message (INT 21h/09h), wait for a key (INT 16h), exit."""
+    code = bytes([0xB4, 0x09, 0xBA, 0x10, 0x01, 0xCD, 0x21, 0xB4, 0x00, 0xCD, 0x16, 0xB8, 0x00, 0x4C, 0xCD, 0x21])
+    return code + message.encode("ascii") + b"$"
+
+
 def sha(data: bytes) -> str:
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
@@ -187,15 +193,18 @@ def build() -> list[dict]:
     add("family-dbf", "FAMILY.DBF", table, "dBASE III", sha(csv_bytes), "The family tree kept in a 1997 dBASE table.")
     bundle = io.BytesIO()
     with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("LETTERS/PIE_RECIPE.RTF", rtf(RECIPE))
-        archive.writestr("PICTURES/QUILT.PCX", indexed)
-        archive.writestr("__MACOSX/._QUILT.PCX", b"junk")
+        for member, data in (("LETTERS/PIE_RECIPE.RTF", rtf(RECIPE)), ("PICTURES/QUILT.PCX", indexed), ("__MACOSX/._QUILT.PCX", b"junk")):
+            info = zipfile.ZipInfo(member, date_time=(1998, 11, 26, 12, 0, 0))  # fixed date: reproducible bytes
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, data)
     add("floppy-zip", "FLOPPY_1998.ZIP", bundle.getvalue(), "ZIP archive", "",
         "A floppy backup. ATTIC expands it and rescues each file inside.")
     add("mystery-note", "MYSTERY.ANT", attic_note(NOTE), "ATTIC Note container (synthetic)", NOTE,
         "A synthetic undocumented format for the Unknown Lab.")
     add("dos-program", "GAME.EXE", b"MZ" + bytes(62) + b"This program cannot be run in DOS mode.\r\n$" + bytes(32),
         "DOS executable stub", "", "A DOS program: preserved as-is, not converted.")
+    add("dos-hello", "OKAFOR.COM", dos_com("Samuel Okafor's family tree program, 1991." + chr(13) + chr(10) + "Press any key to exit."),
+        "DOS program (.COM)", "", "A tiny 1991 DOS program. Kept byte-for-byte and runnable live in DOSBox-X.")
     add("unknown-blob", "DATA.XYZ", bytes((i * 73 + 41) % 251 for i in range(512)), "Unidentified", "",
         "Bytes nothing recognizes. ATTIC must say so honestly.")
     with (HERE / "MANIFEST.csv").open("w", encoding="utf-8", newline="") as handle:
