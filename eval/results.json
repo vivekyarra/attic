@@ -1,0 +1,255 @@
+{
+  "systems": {
+    "attic": {
+      "files": 11,
+      "open_rate": 0.9090909090909091,
+      "faithful_rate": 0.8181818181818182,
+      "false_faithful": 0,
+      "median_seconds": 0.1842
+    },
+    "soffice_everything": {
+      "files": 11,
+      "open_rate": 0.0,
+      "faithful_rate": 0.0,
+      "false_faithful": 0,
+      "median_seconds": 0.0
+    },
+    "naive_script": {
+      "files": 11,
+      "open_rate": 1.0,
+      "faithful_rate": 0.5454545454545454,
+      "false_faithful": 5,
+      "median_seconds": 0.0039
+    }
+  },
+  "per_file": {
+    "attic": {
+      "letter-wpd": {
+        "opened": true,
+        "claimed_faithful": true,
+        "outcome": "rescued",
+        "ground_truth_ok": true,
+        "seconds": 0.29815330007113516
+      },
+      "recipe-rtf": {
+        "opened": true,
+        "claimed_faithful": true,
+        "outcome": "rescued",
+        "ground_truth_ok": true,
+        "seconds": 0.18415969994384795
+      },
+      "note-rtf-bold": {
+        "opened": true,
+        "claimed_faithful": false,
+        "outcome": "partial",
+        "ground_truth_ok": true,
+        "seconds": 0.1959682999877259
+      },
+      "photo-pcx24": {
+        "opened": true,
+        "claimed_faithful": true,
+        "outcome": "rescued",
+        "ground_truth_ok": true,
+        "seconds": 0.1900512999854982
+      },
+      "photo-pcx8": {
+        "opened": true,
+        "claimed_faithful": true,
+        "outcome": "rescued",
+        "ground_truth_ok": true,
+        "seconds": 0.12249270000029355
+      },
+      "scan-tga": {
+        "opened": true,
+        "claimed_faithful": true,
+        "outcome": "rescued",
+        "ground_truth_ok": true,
+        "seconds": 0.12630900007206947
+      },
+      "scan-tga-rle": {
+        "opened": true,
+        "claimed_faithful": true,
+        "outcome": "rescued",
+        "ground_truth_ok": true,
+        "seconds": 0.12981670000590384
+      },
+      "voicemail-wav": {
+        "opened": true,
+        "claimed_faithful": true,
+        "outcome": "rescued",
+        "ground_truth_ok": true,
+        "seconds": 0.2672766000032425
+      },
+      "voicemail-broken": {
+        "opened": true,
+        "claimed_faithful": true,
+        "outcome": "rescued",
+        "ground_truth_ok": true,
+        "seconds": 0.2408066000789404
+      },
+      "family-dbf": {
+        "opened": true,
+        "claimed_faithful": true,
+        "outcome": "rescued",
+        "ground_truth_ok": true,
+        "seconds": 0.13465830008499324
+      },
+      "mystery-note": {
+        "opened": false,
+        "claimed_faithful": false,
+        "outcome": "could_not_rescue",
+        "ground_truth_ok": false,
+        "seconds": 0.1120578000554815
+      }
+    },
+    "soffice_everything": {
+      "letter-wpd": {
+        "opened": false,
+        "claimed_faithful": false,
+        "ground_truth_ok": false,
+        "seconds": 6.00004568696022e-06,
+        "tool_available": false
+      },
+      "recipe-rtf": {
+        "opened": false,
+        "claimed_faithful": false,
+        "ground_truth_ok": false,
+        "seconds": 5.400041118264198e-06,
+        "tool_available": false
+      },
+      "note-rtf-bold": {
+        "opened": false,
+        "claimed_faithful": false,
+        "ground_truth_ok": false,
+        "seconds": 4.400033503770828e-06,
+        "tool_available": false
+      },
+      "photo-pcx24": {
+        "opened": false,
+        "claimed_faithful": false,
+        "ground_truth_ok": false,
+        "seconds": 4.100031219422817e-06,
+        "tool_available": false
+      },
+      "photo-pcx8": {
+        "opened": false,
+        "claimed_faithful": false,
+        "ground_truth_ok": false,
+        "seconds": 3.400025889277458e-06,
+        "tool_available": false
+      },
+      "scan-tga": {
+        "opened": false,
+        "claimed_faithful": false,
+        "ground_truth_ok": false,
+        "seconds": 3.5999109968543053e-06,
+        "tool_available": false
+      },
+      "scan-tga-rle": {
+        "opened": false,
+        "claimed_faithful": false,
+        "ground_truth_ok": false,
+        "seconds": 3.400025889277458e-06,
+        "tool_available": false
+      },
+      "voicemail-wav": {
+        "opened": false,
+        "claimed_faithful": false,
+        "ground_truth_ok": false,
+        "seconds": 4.100031219422817e-06,
+        "tool_available": false
+      },
+      "voicemail-broken": {
+        "opened": false,
+        "claimed_faithful": false,
+        "ground_truth_ok": false,
+        "seconds": 2.800021320581436e-06,
+        "tool_available": false
+      },
+      "family-dbf": {
+        "opened": false,
+        "claimed_faithful": false,
+        "ground_truth_ok": false,
+        "seconds": 3.2999087125062943e-06,
+        "tool_available": false
+      },
+      "mystery-note": {
+        "opened": false,
+        "claimed_faithful": false,
+        "ground_truth_ok": false,
+        "seconds": 3.300025127828121e-06,
+        "tool_available": false
+      }
+    },
+    "naive_script": {
+      "letter-wpd": {
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": false,
+        "seconds": 0.003016000031493604
+      },
+      "recipe-rtf": {
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": false,
+        "seconds": 0.037458600010722876
+      },
+      "note-rtf-bold": {
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": false,
+        "seconds": 0.00301510002464056
+      },
+      "photo-pcx24": {
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": true,
+        "seconds": 0.002405200037173927
+      },
+      "photo-pcx8": {
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": true,
+        "seconds": 0.004009400028735399
+      },
+      "scan-tga": {
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": true,
+        "seconds": 0.002436599927023053
+      },
+      "scan-tga-rle": {
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": true,
+        "seconds": 0.0024132999824360013
+      },
+      "voicemail-wav": {
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": true,
+        "seconds": 0.061136300093494356
+      },
+      "voicemail-broken": {
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": true,
+        "seconds": 0.06395430001430213
+      },
+      "family-dbf": {
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": false,
+        "seconds": 0.015393099980428815
+      },
+      "mystery-note": {
+        "opened": true,
+        "claimed_faithful": true,
+        "ground_truth_ok": false,
+        "seconds": 0.0038518999936059117
+      }
+    }
+  },
+  "generated_at": "2026-11-28T19:51:17Z",
+  "soffice_available": false
+}
