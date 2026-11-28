@@ -272,6 +272,7 @@ class RescueService:
         self._write_sidecar(root, job, result, original)
         self.ledger.finish(item_id, result)
         self._after(job, result, root)
+        self._deliver(job, result, root)
 
     def _collect(self, root, attempt, renditions):
         output = []
@@ -313,7 +314,8 @@ class RescueService:
                     name = re.sub(r"^child-\d+-", "", rendition["name"])
                     self.ledger.enqueue(uuid4().hex, name, job["source"], family_for(Path(name).suffix.lower()),
                                         "Pending identification", parent_id=job["id"],
-                                        local_path=str(root / rendition["storage"]), priority=job["priority"])
+                                        local_path=str(root / rendition["storage"]), priority=job["priority"],
+                                        box_root=job.get("box_root"))
                 self.notify()
             text = self._text_of(root, result)
             if text:
@@ -331,6 +333,28 @@ class RescueService:
                                    result["tools"], checkpoint_id=execution.get("checkpoint"))
         except Exception as error:
             LOG.warning("Post-rescue step for %s failed (%s)", job["id"], type(error).__name__)
+
+    def _deliver(self, job, result, root):
+        """Upload the original copy, renditions and sidecar to Box under ATTIC — Rescued/<source>/<name>/."""
+        if job["source"] != "box" or result["outcome"] == "could_not_rescue":
+            return
+        from .clients import box
+        try:
+            client = box.BoxClient.from_discovery(self.get_discovery())
+            folder = box.ensure_folder(client, "0", box.RESCUED_ROOT)
+            folder = box.ensure_folder(client, folder, job.get("box_root") or "Box intake")
+            folder = box.ensure_folder(client, folder, job["name"])
+            delivered = {}
+            files = [(root / "original" / job["name"], job["name"])]
+            files += [(root / r["storage"], r["name"]) for r in result["renditions"] if r.get("kind") != "child"]
+            files.append((root / "attic.json", "attic.json"))
+            for path, name in files:
+                delivered[name] = box.upload(client, folder, name, path.read_bytes())
+            result["delivery"] = {"box_folder_id": folder, "files": delivered}
+            self.ledger.update_result(job["id"], result)
+            self.ledger.note(job["id"], f"Delivered {len(delivered)} files to Box: {box.RESCUED_ROOT}/{job.get('box_root') or 'Box intake'}/{job['name']}/")
+        except Exception as error:
+            self.ledger.note(job["id"], f"Box delivery did not finish ({type(error).__name__}: {error}); the rescue itself is unaffected")
 
     @staticmethod
     def _text_of(root, result):

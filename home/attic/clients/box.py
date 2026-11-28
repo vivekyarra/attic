@@ -158,3 +158,75 @@ class BoxClient:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
 
+
+
+MAX_UPLOAD_BYTES = 50 * 1024 * 1024 - 64 * 1024  # connector limit is 50 MiB including multipart overhead
+RESCUED_ROOT = "ATTIC — Rescued"
+
+
+def _send(client, method, path, *, data=None, headers=None, timeout=60):
+    try:
+        with open_request(Request(f"{client.base_url}/{path}", data=data, method=method, headers=headers or {}), timeout=timeout) as response:
+            raw = response.read(MAX_ENTRIES_BODY + 1)
+        return json.loads(raw) if raw.strip() else {}
+    except HTTPError as exc:
+        body = b""
+        try:
+            body = exc.read(65536)
+        except OSError:
+            pass
+        error = BoxError(f"Box gateway returned HTTP {exc.code}.")
+        error.status, error.body = exc.code, body
+        raise error from None
+    except (URLError, OSError, ValueError):
+        raise BoxError("The Box gateway request timed out or was unavailable.") from None
+
+
+def folder_name(client, folder_id):
+    if str(folder_id) == "0":
+        return "All Files"
+    with client._get(f"2.0/folders/{_checked_id(folder_id)}", {"fields": "name"}) as response:
+        return json.loads(response.read(65536)).get("name") or f"Folder {folder_id}"
+
+
+def ensure_folder(client, parent_id, name):
+    """Find or create a child folder by exact name (Box returns 409 with the existing id on a clash)."""
+    name = re.sub(r"[\/]", "_", name).strip()[:255] or "Untitled"
+    body = json.dumps({"name": name, "parent": {"id": str(parent_id)}}).encode()
+    try:
+        return _send(client, "POST", "2.0/folders", data=body, headers={"Content-Type": "application/json"})["id"]
+    except BoxError as error:
+        if getattr(error, "status", None) != 409:
+            raise
+        try:
+            conflicts = json.loads(error.body)["context_info"]["conflicts"]
+            conflict = conflicts[0] if isinstance(conflicts, list) else conflicts
+            return _checked_id(conflict["id"])
+        except (ValueError, KeyError, IndexError, TypeError):
+            raise BoxError("Box reported a folder name clash without the existing folder id.") from None
+
+
+def upload(client, folder_id, name, data: bytes):
+    """Multipart upload through the connector; attributes must precede the file part."""
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise BoxError("This file is larger than the connector's 50 MiB upload limit.")
+    boundary = "attic" + __import__("secrets").token_hex(12)
+    attributes = json.dumps({"name": name, "parent": {"id": str(folder_id)}})
+    safe = name.replace('"', "_")
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"attributes\"\r\n\r\n{attributes}\r\n"
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{safe}\"\r\n"
+            "Content-Type: application/octet-stream\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
+    try:
+        reply = _send(client, "POST", "upload/files/content", data=body, timeout=120,
+                      headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+        return reply["entries"][0]["id"]
+    except BoxError as error:
+        if getattr(error, "status", None) != 409:
+            raise
+        try:  # same name already delivered: upload a new version instead
+            existing = json.loads(error.body)["context_info"]["conflicts"]["id"]
+        except (ValueError, KeyError, TypeError):
+            raise BoxError("Box reported a file name clash without the existing file id.") from None
+        reply = _send(client, "POST", f"upload/files/{_checked_id(existing)}/content", data=body, timeout=120,
+                      headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+        return reply["entries"][0]["id"]

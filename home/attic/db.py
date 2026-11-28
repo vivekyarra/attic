@@ -54,6 +54,9 @@ class Ledger:
         self.path = path
         with self.connect() as db:
             db.executescript(SCHEMA)
+            columns = {r["name"] for r in db.execute("PRAGMA table_info(items)")}
+            if "box_root" not in columns:  # migration for ledgers created before Box delivery
+                db.execute("ALTER TABLE items ADD COLUMN box_root TEXT")
             try:
                 db.execute("CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(item_id UNINDEXED, source UNINDEXED, name, body)")
                 self.fts = True
@@ -85,14 +88,14 @@ class Ledger:
 
     # ---- items and the job queue ----------------------------------------
     def enqueue(self, item_id, name, source, family, format_name, *, sample_id=None, file_id=None, size=None,
-                parent_id=None, local_path=None, priority=3):
+                parent_id=None, local_path=None, priority=3, box_root=None):
         now = stamp()
         with self.connect() as db:
             db.execute("""
                 INSERT INTO items (id, name, source, state, family, format, sample_id, file_id, size,
-                                   created_at, updated_at, parent_id, local_path, priority)
-                VALUES (?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (item_id, name, source, family, format_name, sample_id, file_id, size, now, now, parent_id, local_path, priority))
+                                   created_at, updated_at, parent_id, local_path, priority, box_root)
+                VALUES (?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (item_id, name, source, family, format_name, sample_id, file_id, size, now, now, parent_id, local_path, priority, box_root))
             origin = "Extracted from its parent archive" if parent_id else "Original registered"
             for state, message in (("found", origin), ("queued", "Waiting for an available workbench")):
                 db.execute("INSERT INTO events(item_id,state,message,ts) VALUES (?,?,?,?)", (item_id, state, message, now))
@@ -151,6 +154,10 @@ class Ledger:
             db.execute("UPDATE items SET result=?, family=?, format=? WHERE id=?",
                        (json.dumps(result), result["family"], result["format"], item_id))
             self._record(db, item_id, result["outcome"], result["explanation"])
+
+    def update_result(self, item_id, result):
+        with self.connect() as db:
+            db.execute("UPDATE items SET result=? WHERE id=?", (json.dumps(result), item_id))
 
     def get(self, item_id):
         with self.connect() as db:
