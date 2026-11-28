@@ -200,7 +200,10 @@ class RescueService:
         if self.remote:
             self.ledger.note(job["id"], f"Waiting for {self.remote.workbench} to report its pristine checkpoint; "
                                         "it restores itself again after this job")
-            measured = self.remote.rescue(original, attempt, expected)
+            if getattr(self.remote, "supports_learned", False):
+                measured = self.remote.rescue(original, attempt, expected, learned_dir=self.learned)
+            else:
+                measured = self.remote.rescue(original, attempt, expected)
             measured.setdefault("mode", "sprite")
             return measured
         from workbench.runner import rescue_file

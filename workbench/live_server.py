@@ -41,6 +41,18 @@ MAX_BODY = 16 * 1024 * 1024
 STATE = {"token": None, "procs": [], "last_seen": time.time(), "started": None, "viewers": 0}
 
 
+def live_tools():
+    versions = {}
+    for name, argv in (("dosbox-x", ["dosbox-x", "-version"]), ("x11vnc", ["x11vnc", "-version"]), ("websockify", ["websockify", "--help"])):
+        try:
+            out = subprocess.run(argv, capture_output=True, text=True, timeout=5)
+            line = next((l for l in (out.stdout + out.stderr).splitlines() if l.strip()), "installed")
+            versions[name] = line.strip()[:120]
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    return versions
+
+
 def stop_emulator():
     for proc in reversed(STATE["procs"]):
         proc.terminate()
@@ -137,7 +149,8 @@ async def handle(reader, writer):
             await asyncio.to_thread(start_emulator, name)
             STATE.update(token=secrets.token_urlsafe(24), last_seen=time.time(), started=time.time())
             view = f"/vnc.html?autoconnect=1&resize=scale&path=websockify%3Ftoken%3D{STATE['token']}"
-            respond(writer, 200, {"view_path": view, "expires_in_s": IDLE_S, "program": name})
+            respond(writer, 200, {"view_path": view, "expires_in_s": IDLE_S, "program": name,
+                                  "pristine_checkpoint": pristine_id(), "tools": live_tools()})
     elif path == "/websockify":
         token = (query.get("token") or [""])[0]
         if not STATE["token"] or not hmac.compare_digest(token, STATE["token"]):

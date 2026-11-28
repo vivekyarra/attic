@@ -98,9 +98,14 @@ function notice(message, error = false) {
   return `<div class="notice${error ? " error" : ""}" role="${error ? "alert" : "status"}">${escapeHtml(message)}</div>`;
 }
 
-async function request(path, body) {
+async function request(path, body, retries = 1) {
   const options = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
   const response = await fetch(path, { ...options, headers: { Accept: "application/json", ...options.headers }, cache: "no-store" });
+  if ([502, 503, 504].includes(response.status) && retries > 0) {
+    // Sprites wake on request; an edge 502 while a Sprite wakes is retried once.
+    await new Promise(resolve => setTimeout(resolve, 2500));
+    return request(path, body, retries - 1);
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message = typeof data.detail === "string" ? data.detail : typeof data.message === "string" ? data.message : `The server returned HTTP ${response.status}.`;
@@ -384,7 +389,7 @@ async function itemPage(id) {
     if (!button) return;
     button.disabled = true;
     const message = document.querySelector("#item-message");
-    message.innerHTML = notice("Preparing the workbench…");
+    message.innerHTML = notice("Waking the DOS workbench and starting DOSBox-X (about 5–15 seconds)…");
     try { message.innerHTML = await handlers.live(); }
     catch (error) { message.innerHTML = notice(error.message, true); }
     finally { button.disabled = false; message.scrollIntoView({ block: "nearest" }); }
