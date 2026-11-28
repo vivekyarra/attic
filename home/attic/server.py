@@ -258,19 +258,21 @@ def create_app(data_dir=None, start_worker=True):
         data = await body(request)
         from .clients.box import BoxClient, BoxError
         try:
+            from .clients.box import folder_name
             client = BoxClient.from_discovery(service.get_discovery(refresh=True) or _no_gateway())
+            root_name = folder_name(client, str(data.get("folder_id", "")))
             found = 0
             for file in client.iter_files(str(data.get("folder_id", "")), max_files=int(data.get("max_files", 50))):
                 if re.search(r"(^\._|^\.DS_Store$|^Thumbs\.db$)", file.name):
                     continue
                 name = safe_name(file.name)
                 service.ledger.enqueue(uuid4().hex, name, "box", family_for(Path(name).suffix.lower()), "Pending identification",
-                                       file_id=file.id, size=file.size)
+                                       file_id=file.id, size=file.size, box_root=root_name)
                 found += 1
         except BoxError as exc:
             raise HTTPException(502, str(exc)) from None
         service.notify()
-        return {"queued": found}
+        return {"queued": found, "folder": root_name}
 
     def _no_gateway():
         raise HTTPException(503, "The connector gateway is disabled on this instance.")
