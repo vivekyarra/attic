@@ -10,7 +10,7 @@ office=(libreoffice-writer-nogui libwpd-tools libwps-tools libmwaw-tools poppler
 image=(imagemagick libraw-bin netpbm python3-pil)
 av=(ffmpeg fluidsynth fluid-soundfont-gm)
 db=(mdbtools)
-archive=(unar p7zip-full hfsutils bchunk mtools)
+archive=(unar 7zip hfsutils bchunk mtools)
 dos=(dosbox-x xvfb x11vnc novnc websockify)
 
 case "$family" in

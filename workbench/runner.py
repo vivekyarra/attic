@@ -24,7 +24,7 @@ RECIPES = {
     "db-legacy": ("workbench.db", "rescue_db"),
     "archive-legacy": ("workbench.archive", "rescue_archive"),
 }
-KEPT = {"DOS / Windows executable"}
+KEPT = {"DOS / Windows executable", "DOS program (.COM)"}
 OUTCOMES = {"rescued", "partial", "could_not_rescue", "kept_as_is", "expanded"}
 
 
@@ -60,7 +60,7 @@ def rescue_file(input_path, output_dir, expected: str | None = None, family_hint
         try:
             if ident["format"] in KEPT:
                 outcome, renditions, metrics, explanation = (
-                    "kept_as_is", [], {}, "This is a program, not a document. The original is preserved byte-for-byte; run it live on the DOS workbench to see it.")
+                    "kept_as_is", [], {}, "This is a program, not a document. The original is preserved byte-for-byte; open it live on the DOS workbench to see it run.")
             elif family in RECIPES:
                 module_name, function = RECIPES[family]
                 module = __import__(module_name, fromlist=[function])

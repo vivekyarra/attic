@@ -13,7 +13,7 @@ EXPECTED = {
     "letter-wpd": "rescued", "recipe-rtf": "rescued", "note-rtf-bold": "partial", "photo-pcx24": "rescued",
     "photo-pcx8": "rescued", "scan-tga": "rescued", "scan-tga-rle": "rescued", "voicemail-wav": "rescued",
     "voicemail-broken": "rescued", "family-dbf": "rescued", "floppy-zip": "expanded",
-    "mystery-note": "could_not_rescue", "dos-program": "kept_as_is", "unknown-blob": "could_not_rescue",
+    "mystery-note": "could_not_rescue", "dos-program": "kept_as_is", "dos-hello": "kept_as_is", "unknown-blob": "could_not_rescue",
 }
 
 

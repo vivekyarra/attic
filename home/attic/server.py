@@ -94,7 +94,8 @@ def create_app(data_dir=None, start_worker=True):
             "decision": result.get("decision"), "identification": result.get("identification"),
             "original_url": f"{base}/original" if (root / "original" / item["name"]).is_file() else None,
             "sidecar_url": f"{base}/attic.json" if (root / "attic.json").is_file() else None,
-            "live_available": bool(os.environ.get("ATTIC_LIVE_URL")) and item["family"] in LIVE_FAMILIES,
+            "live_available": bool(os.environ.get("ATTIC_LIVE_URL")) and item["family"] in LIVE_FAMILIES
+                              and (root / "original" / item["name"]).is_file(),
             "lab_available": item["state"] == "could_not_rescue" and item["family"] == "unknown-lab" and bool(item["magic_hex"]),
             "lab_runs": [{"id": r["id"], "status": r["status"], "url": f"/lab/{r['id']}"} for r in lab_runs],
         }
@@ -194,10 +195,19 @@ def create_app(data_dir=None, start_worker=True):
     @app.post("/api/items/{item_id}/open-live")
     def open_live(item_id: str, request: Request):
         item = load_item(item_id, request)
-        url = os.environ.get("ATTIC_LIVE_URL")
-        if not url or item["family"] not in LIVE_FAMILIES or not service.remote:
+        from .clients.bench import BenchError, LiveClient
+        live = LiveClient.from_env()
+        original = service.root / "items" / item_id / "original" / item["name"]
+        if not live or item["family"] not in LIVE_FAMILIES or not original.is_file():
             raise HTTPException(409, "No live emulation workbench is configured for this format on this instance.")
-        return {"url": url, "expires_in_s": 600}
+        if not owner(request) and not service.ledger.rate_check("live:" + visitor(request), time.time(), 2, 20):
+            raise HTTPException(429, "The live workbench is busy. Try again in a minute.")
+        try:
+            session = live.session(original)
+        except BenchError as exc:
+            raise HTTPException(502, str(exc)) from None
+        service.ledger.note(item_id, f"Opened live in DOSBox-X on the dos workbench ({session['program']})")
+        return session
 
     @app.get("/files/{item_id}/{kind}")
     @app.get("/files/{item_id}/{kind}/{rendition_id}")
