@@ -17,7 +17,7 @@ on the shelf.
 pip install -r requirements-dev.txt
 make corpus          # builds the synthetic "Okafor Attic" demo corpus (CC0)
 make run             # http://localhost:8080  → Demo attic → rescue any sample
-make test            # 47 tests
+make test            # 48 tests
 make eval            # benchmark vs two naive baselines → EVAL.md
 ```
 

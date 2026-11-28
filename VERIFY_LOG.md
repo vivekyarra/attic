@@ -35,4 +35,6 @@ against the real Fly.io platform (org `yarra-vivek`, Sprites CLI 2026-11-03) on 
 - A demo rescue of `VOICEMAIL_BROKEN.WAV` ran Home → `attic-shelf-general` → Home and came back `rescued`, with every PCM sample verified. The bench restored pristine afterwards.
 - `make eval` on the live workbench with real LibreOffice: ATTIC faithful 82%, **false-faithful 0**. soffice-on-everything managed 27%; the naive script 55% with 5 false-faithful.
 - Open live: `OKAFOR.COM` (a real 16-bit DOS program from the corpus) runs in DOSBox-X on `attic-shelf-dos`, viewed in the browser.
-- 47 offline tests pass, including Home ↔ bench over real HTTP with a simulated self-restore and the Lab agent round trip.
+- 48 offline tests pass, including learned decoders travelling with bench jobs, Home ↔ bench over real HTTP with a simulated self-restore and the Lab agent round trip.
+- Live rescue run across families on `attic-shelf-general` (2026-11-28): WordPerfect letter, 24-bit PCX, dBASE table and corrupted voicemail all came back `rescued`. The bold RTF and both ZIP children came back `partial` (no reference), the mystery format `could_not_rescue`, and the DOS program `kept_as_is`. `/proof` integrity re-hash passed for all 10 items.
+- Cost guard: `/shelf` no longer wakes workbenches (it renders from Home's ledger), and the `/proof` egress probe is cached for 10 minutes. Recorded Sprite usage after a full day of building: 0 CPU-seconds billed.
