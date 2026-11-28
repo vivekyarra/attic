@@ -22,6 +22,7 @@ against the real Fly.io platform (org `yarra-vivek`, Sprites CLI 2026-11-03) on 
 | 15 | Free-plan Sprite limit | Fly dashboard | **Live ✓** 3 Sprites: `attic-home`, `attic-shelf-general` (also the Lab), `attic-shelf-dos`. |
 | 16 | Claude Code on Sprites | `which claude` | **Live ✓** 2.1.319 is preinstalled at `~/.local/bin/claude`. |
 | 17 | Live emulation through the Sprite proxy | WebSocket handshake + browser | **Live ✓** `101 Switching Protocols` through `fly.io` and DOSBox-X rendered in noVNC. |
+| 24 | **Box connector end to end** | free personal Box account, granted by label `attic-home` | **Live ✓** Home gets 200 and the workbench 403 (least privilege). The usage snippet documents `2.0/folders/{id}/items`, `2.0/files/{id}/content` and `upload/files/content`. A live intake of 5 files from `Okafor Attic (ATTIC demo)` delivered to `ATTIC — Rescued/<source>/<file>/`, and all 12 delivered files matched their sidecar hashes after downloading them back. |
 | 18 | TypeSafe `/v1/systemone` schema | needs a TypeSafe connector | **Pending connector.** The client parses defensively and raises `JevUnavailable` on any unknown shape. |
 | 19 | Pinecone data-plane routing | needs a Pinecone connector | **Pending connector.** FTS5 fallback is always on. |
 | 20 | Apify / Ollama via gateway | needs connectors | **Pending connector.** |
@@ -31,7 +32,7 @@ against the real Fly.io platform (org `yarra-vivek`, Sprites CLI 2026-11-03) on 
 
 ## Live results
 
-- Home: https://attic-home-b64rk.sprites.app (mode `sprite`). `/proof` passes every check except connectors (none granted yet).
+- Home: https://attic-home-b64rk.sprites.app (mode `sprite`). `/proof` passes every check, Box connector included.
 - A demo rescue of `VOICEMAIL_BROKEN.WAV` ran Home → `attic-shelf-general` → Home and came back `rescued`, with every PCM sample verified. The bench restored pristine afterwards.
 - `make eval` on the live workbench with real LibreOffice: ATTIC faithful 82%, **false-faithful 0**. soffice-on-everything managed 27%; the naive script 55% with 5 false-faithful.
 - Open live: `OKAFOR.COM` (a real 16-bit DOS program from the corpus) runs in DOSBox-X on `attic-shelf-dos`, viewed in the browser.
