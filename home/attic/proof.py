@@ -109,7 +109,7 @@ def build(service):
         "expanded": counts.get("expanded", 0), "workbenches": len(shelves),
         "learned_decoders": len(service.ledger.methods("learned")),
     }
-    if service.remote:
+    if service.remote and type(service.remote).__name__ == "SpriteClient":  # asking a bench would wake it
         try:
             stats["sprites_asleep"] = sum(1 for s in service.remote.shelves() if s["status"] == "cold")
         except Exception:
