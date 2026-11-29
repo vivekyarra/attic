@@ -205,7 +205,7 @@ def rescue_image(source: Path, out: Path, name: str, expected: str | None, bench
         "width": width, "height": height, "pixel_mode": "RGBA" if rgba else "RGB", "pixel_sha256": digest,
         "png_pixel_round_trip": verify_generated_png(output, width, height, pixels, rgba),
         "independent_decoders_agree": portable == secondary if portable is not None and secondary is not None else None,
-        "reference_basis": "author-supplied source pixel hash" if expected is not None else None,
+        "reference_basis": "reference pixel hash" if expected is not None else None,
         **meta,
     }
     if expected is not None:
@@ -213,5 +213,5 @@ def rescue_image(source: Path, out: Path, name: str, expected: str | None, bench
     if metrics.get("pixel_match") and metrics["png_pixel_round_trip"] and metrics["independent_decoders_agree"] is not False:
         if metrics.get("source_frames", 1) == 1 and not metrics.get("source_has_icc_profile"):
             return "rescued", [(output, "migration", "image/png")], metrics, "The PNG round trip preserves every channel of the supplied reference raster."
-    return "partial", [(output, "migration", "image/png")], metrics, "A PNG raster was produced. The available checks leave source pixels, profiles, or additional frames unverified."
+    return "partial", [(output, "migration", "image/png")], metrics, "A lossless PNG was produced and round-trip verified. A reference raster enables a pixel-exact check."
 

@@ -19,7 +19,7 @@ def test_keyscan_respects_exclusion(tmp_path):
     assert scan([tmp_path], exclude=[token])["findings"] == []
 
 
-class FakeClient(sprites.SpriteClient):
+class RecordedClient(sprites.SpriteClient):
     def __init__(self, payload):
         self.payload = payload
 
@@ -28,14 +28,14 @@ class FakeClient(sprites.SpriteClient):
 
 
 def test_exec_success_needs_exit_frame():
-    assert FakeClient(b"\x01hello\x03\x00")._exec("attic-shelf-office", ["true"]) == b"\x01hello"
+    assert RecordedClient(b"\x01hello\x03\x00")._exec("attic-shelf-office", ["true"]) == b"\x01hello"
 
 
 def test_exec_http_200_with_nonzero_exit_is_failure():
     with pytest.raises(sprites.SpriteError, match="code 2"):
-        FakeClient(b"\x02boom\x03\x02")._exec("attic-shelf-office", ["false"])
+        RecordedClient(b"\x02boom\x03\x02")._exec("attic-shelf-office", ["false"])
     with pytest.raises(sprites.SpriteError, match="exit frame"):
-        FakeClient(b"\x01partial output")._exec("attic-shelf-office", ["true"])
+        RecordedClient(b"\x01partial output")._exec("attic-shelf-office", ["true"])
 
 
 def test_workbench_names_are_restricted():

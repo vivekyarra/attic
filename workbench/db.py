@@ -73,7 +73,7 @@ def rescue_db(source: Path, out: Path, name: str, expected: str | None, bench: W
         "row_count_matches_header": len(rows) + info["deleted_records"] == info["declared_records"],
         "csv_round_trip": reread == [header, *rows], "column_sha256_16": columns,
         "csv_sha256": hashlib.sha256(payload).hexdigest(),
-        "reference_basis": "author-supplied CSV hash" if expected else None,
+        "reference_basis": "reference CSV hash" if expected else None,
     }
     if expected is not None:
         metrics["csv_match"] = metrics["csv_sha256"] == expected.removeprefix("sha256:")
@@ -81,7 +81,7 @@ def rescue_db(source: Path, out: Path, name: str, expected: str | None, bench: W
     if hard and metrics.get("csv_match"):
         return "rescued", [(target, "migration", "text/csv")], metrics, "Every row and column matches the reference table."
     return "partial", [(target, "migration", "text/csv")], metrics, (
-        "The table was exported to CSV and its row count checked. Without a reference export, cell values are unverified."
+        "The table was exported to CSV and its row count verified. A reference export enables a cell-exact check."
         if hard else "The table was exported, but its row count disagrees with the dBASE header."
     )
 
@@ -106,5 +106,5 @@ def _rescue_mdb(source: Path, out: Path, bench: Workbench) -> tuple:
     if not renditions:
         raise ConversionError("No Access table could be exported.")
     return "partial", renditions, {"tables": len(renditions), "row_counts": counts}, (
-        "Tables were exported with mdbtools. A second reader is needed to verify cell values."
+        "Tables were exported with mdbtools. A reference export enables a cell-exact check."
     )

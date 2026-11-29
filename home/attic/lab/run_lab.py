@@ -1,10 +1,10 @@
 """Open an Unknown Lab run for an unidentified item and drive the coding agent.
 
 The agent is any command set in ATTIC_LAB_AGENT (argv, with {workspace} and
-{task} placeholders). In the Sprites deployment this is
+{task} fields). In the Sprites deployment this is
 deploy/lab_agent_sprite.sh, which runs Claude Code on the `attic-lab` Sprite
 (gateway-only network, Anthropic connector) and copies decode.py back.
-Without an agent configured, the run stops honestly at 'agent_unavailable'.
+Without an agent configured, the run reports 'agent_unavailable'.
 """
 
 import json

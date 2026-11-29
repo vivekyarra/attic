@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Deploy ATTIC to Fly.io Sprites from a machine where `sprite login` has been done.
-# Every command here was run against the live platform (see VERIFY_LOG.md).
+# Every command here runs against the live Sprites platform.
 #
 #   ./deploy/deploy.sh            # compact mode: attic-home + attic-shelf-general
 #   BENCHES="general dos" ./deploy/deploy.sh
@@ -21,7 +21,7 @@ say() { printf '\n== %s\n' "$*"; }
 run() { "$SPRITE" exec --no-stdin -s "$1" -- bash -c "$2"; }
 push_code() {
   tar -C "$ROOT" -czf - --exclude=__pycache__ --exclude=.attic --exclude=.git --exclude=.pytest_cache --exclude=.venv \
-      home workbench corpus eval requirements.txt Makefile README.md EVAL.md |
+      home workbench corpus eval requirements.txt Makefile README.md |
     "$SPRITE" exec --stdin -s "$1" -- bash -c 'mkdir -p ~/attic && tar xzf - -C ~/attic'
 }
 ensure() {  # name label...

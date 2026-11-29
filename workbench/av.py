@@ -127,7 +127,7 @@ def _rescue_wav(data: bytes, out: Path, expected: str | None, bench: Workbench) 
         "duration_s": round(frames / rate, 4), "pcm_sha256": pcm_hash,
         "header_repaired": bool(parsed["repairs"]), "repairs": parsed["repairs"],
         "non_silence_ratio": waveform(picture, pcm, bits, channels),
-        "reference_basis": "author-supplied PCM hash" if expected else None,
+        "reference_basis": "reference PCM hash" if expected else None,
     }
     renditions.append((picture, "spectrogram", "image/png"))
     flac = out / "audio.flac"
@@ -177,5 +177,5 @@ def _rescue_ffmpeg(source: Path, out: Path, name: str, expected: str | None, ben
     if audio:
         metrics.update(sample_rate_hz=int(audio.get("sample_rate") or 0), channels=audio.get("channels"))
     return "partial", renditions, metrics, (
-        "The recording was migrated and its duration checked. Without a reference recording, individual samples are unverified."
+        "The recording was migrated and its duration verified. A reference recording enables a sample-exact check."
     )

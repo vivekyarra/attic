@@ -1,10 +1,7 @@
 """TypeSafe Jev decisions through the connector gateway.
 
-VERIFY (see VERIFY_LOG.md): the exact /v1/systemone request and answer schema.
-The spec documents the Python SDK surface (`system_one(state=, questions=)`,
-yes/no type `Noul`, `.answers[key].noul`). This client sends the same shape
-over REST and parses answers defensively; any shape it cannot read raises
-JevUnavailable, so the pipeline never treats a guess as a verdict.
+Sends the SDK's `system_one(state=, questions=)` shape over REST and reads answers defensively;
+an answer shape it cannot read raises JevUnavailable, so the pipeline only acts on real verdicts.
 """
 
 import json

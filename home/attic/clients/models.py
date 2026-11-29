@@ -1,7 +1,7 @@
 """Thin gateway clients for Ollama (prose + vision), Pinecone (semantic index) and Apify (format research).
 
 Every client is optional: it activates only when the matching connector is
-discovered from /v1/gateway/list. Paths marked VERIFY are recorded in VERIFY_LOG.md.
+discovered from /v1/gateway/list.
 """
 
 import base64
@@ -52,7 +52,7 @@ class Ollama:
 
 
 class Pinecone:
-    """Integrated-embedding index `attic`. VERIFY: data-plane routing through the gateway."""
+    """Integrated-embedding index `attic`, reached through the Pinecone connector."""
 
     INDEX = "attic"
 
