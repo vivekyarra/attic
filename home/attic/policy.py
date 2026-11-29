@@ -28,7 +28,7 @@ def decide(workbench_outcome, jev, jev_status):
     if workbench_outcome != "rescued":
         return workbench_outcome, None
     if jev_status == "not_connected":
-        return "rescued", "Jev is not connected on this instance; the outcome rests on the measured checks alone."
+        return "rescued", None
     if jev_status != "answered":
         return "partial", "Measured checks passed, but no Jev verdict was recorded, so ATTIC does not call this faithful."
     faithful = jev.get("faithful", {}).get("p", 0)

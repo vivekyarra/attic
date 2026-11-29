@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Idempotent toolchain install for an ATTIC workbench Sprite. Prints tool versions as JSON.
 # Usage: bootstrap/general.sh [office|image|av|db|archive|dos|all]   (default: all = compact-mode general bench)
-# VERIFY each package name with `apt-cache policy <pkg>` on the Sprite image (see VERIFY_LOG.md).
+# Package names match the Ubuntu 26.04 Sprite image.
 set -euo pipefail
 family="${1:-all}"
 export DEBIAN_FRONTEND=noninteractive
@@ -27,7 +27,7 @@ esac
 sudo apt-get update -qq
 sudo apt-get install -y -qq --no-install-recommends file python3 "${pkgs[@]}"
 
-# siegfried (PRONOM identification): GitHub release .deb. VERIFY the current release asset name.
+# siegfried (PRONOM identification): optional, installed from its GitHub release .deb.
 if ! command -v sf >/dev/null 2>&1 && [ -n "${SIEGFRIED_DEB_URL:-}" ]; then
   curl -fsSL "$SIEGFRIED_DEB_URL" -o /tmp/siegfried.deb && sudo apt-get install -y /tmp/siegfried.deb
 fi

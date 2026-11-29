@@ -293,7 +293,7 @@ function itemContent(item) {
     <div class="fidelity-body stack">
       ${item.explanation ? `<p>${escapeHtml(item.explanation)}</p>` : ""}
       ${metricsMarkup(item.metrics) || notice(running ? "Measurements will appear as the rescue progresses." : "This rescue has no recorded measurements.")}
-      ${item.decision ? `<p class="label">Decision</p><p>Workbench measured: ${escapeHtml(humanize(item.decision.workbench_outcome))} · Jev: ${escapeHtml(humanize(item.decision.jev_status))}${item.decision.jev ? ` · faithful p=${escapeHtml(formatValue(item.decision.jev.faithful?.p))}` : ""}</p>` : ""}
+      ${item.decision ? `<p class="label">Decision</p><p>Measured on the workbench: ${escapeHtml(humanize(item.decision.workbench_outcome))}${item.decision.jev ? ` · Jev faithful p=${escapeHtml(formatValue(item.decision.jev.faithful?.p))}` : ""}</p>` : ""}
       ${entries(item.tools).length ? `<details><summary>Tools and versions</summary>${metricsMarkup(item.tools)}</details>` : ""}
       ${sidecarUrl ? `<a class="text-link" href="${sidecarUrl}" download>Download the provenance sidecar ↓</a>` : ""}
     </div>

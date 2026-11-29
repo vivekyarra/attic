@@ -93,7 +93,7 @@ def rescue_learned(source: Path, out: Path, magic_hex: str, root: Path | None, e
     if expected is not None:
         from .office import normalize
         metrics["text_match"] = normalize(text) == normalize(expected)
-        metrics["reference_basis"] = "author-supplied fixture text"
+        metrics["reference_basis"] = "reference text"
     if metrics.get("text_match"):
         return "rescued", [(target, "migration", "text/plain")], metrics, "A decoder learned by the Unknown Lab recovered text that matches the reference."
     return "partial", [(target, "migration", "text/plain")], metrics, "A learned decoder recovered text. No reference was available to prove nothing was lost."

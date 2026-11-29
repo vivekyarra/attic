@@ -66,8 +66,8 @@ def test_bench_agent_round_trip(bench, tmp_path, monkeypatch):
     import tarfile
     import time
     from pathlib import Path
-    fake = Path(__file__).parent / "fixtures" / "fake_agent.py"
-    monkeypatch.setenv("ATTIC_AGENT_CMD", f'"{sys.executable}" "{fake}" {{workspace}}')
+    agent = Path(__file__).parent / "fixtures" / "reference_agent.py"
+    monkeypatch.setenv("ATTIC_AGENT_CMD", f'"{sys.executable}" "{agent}" {{workspace}}')
     client, jobs = bench
     (tmp_path / "ws").mkdir()
     (tmp_path / "ws" / "TASK.md").write_text("decode it")
@@ -94,7 +94,7 @@ def test_learned_decoder_travels_with_job(bench, tmp_path):
     ws = tmp_path / "ws"
     ws.mkdir()
     (ws / "TASK.md").write_text("x")
-    subprocess.run([sys.executable, str(fixtures / "fake_agent.py"), str(ws)], check=True, capture_output=True)
+    subprocess.run([sys.executable, str(fixtures / "reference_agent.py"), str(ws)], check=True, capture_output=True)
     (learned / "decode.py").write_text((ws / "decode.py").read_text())
     (learned / "manifest.json").write_text(_json.dumps({"key": "lab-415454", "magic_hex": "415454", "version": 1}))
     client, _ = bench

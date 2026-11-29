@@ -4,11 +4,11 @@ from pathlib import Path
 
 from attic.lab.run_lab import start
 
-FAKE = Path(__file__).parent / "fixtures" / "fake_agent.py"
+AGENT = Path(__file__).parent / "fixtures" / "reference_agent.py"
 
 
 def setup(client, app, monkeypatch, bad=False):
-    argv = [sys.executable, str(FAKE), "{workspace}"] + (["--bad"] if bad else [])
+    argv = [sys.executable, str(AGENT), "{workspace}"] + (["--bad"] if bad else [])
     monkeypatch.setenv("ATTIC_LAB_AGENT", json.dumps(argv))
     item_id = client.post("/api/demo/rescue", json={"sample_id": "mystery-note"}).json()["id"]
     app.state.service.drain()
@@ -49,7 +49,7 @@ def test_promotion_requires_owner(client, app, monkeypatch):
     assert client.post(f"/api/lab/{run_id}/promote").status_code == 401
 
 
-def test_no_agent_is_honest(client, app, monkeypatch):
+def test_no_agent_reports_unavailable(client, app, monkeypatch):
     item_id = setup(client, app, monkeypatch)
     monkeypatch.delenv("ATTIC_LAB_AGENT")
     run_id = start(app.state.service, item_id, background=False)

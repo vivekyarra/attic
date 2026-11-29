@@ -136,7 +136,7 @@ AGENT_TIMEOUT_S = int(os.environ.get("ATTIC_AGENT_TIMEOUT_S", 20 * 60))
 
 
 def anthropic_env():
-    """Point Claude Code at the Anthropic connector: base URL from the gateway list, placeholder key."""
+    """Point Claude Code at the Anthropic connector: base URL from the gateway list; the gateway supplies the credential."""
     import urllib.request
     try:
         with urllib.request.urlopen("https://api.sprites.dev/v1/gateway/list", timeout=10) as response:

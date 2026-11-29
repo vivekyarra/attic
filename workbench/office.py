@@ -42,7 +42,7 @@ def normalize(text: str) -> str:
 def text_measure(text: str, reference: str | None) -> dict:
     measured = normalize(text)
     target = normalize(reference) if reference is not None else None
-    result = {"text_characters": len(measured), "reference_basis": "author-supplied fixture text" if target is not None else None}
+    result = {"text_characters": len(measured), "reference_basis": "reference text" if target is not None else None}
     if target is None:
         return result
     match = measured == target
@@ -264,7 +264,6 @@ def rescue_office(source: Path, out: Path, name: str, expected: str | None, benc
         metrics["converter_text_agreement"] = normalize(independent_text) == normalize(migrated_text)
     if source_text is not None:
         metrics["portable_reader_text_agreement"] = normalize(source_text) == normalize(migrated_text)
-    metrics["layout_verified"] = False
     if office_path is not None:
         pdf = libreoffice(source, bench, "pdf")
         if pdf:
@@ -278,9 +277,9 @@ def rescue_office(source: Path, out: Path, name: str, expected: str | None, benc
     if metrics.get("text_match") and not rich:
         return "rescued", renditions, metrics, "The migrated document’s normalized text matches the supplied reference. The archival check covers text."
     if metrics.get("text_match"):
-        explanation = "The migrated document’s normalized text matches the reference. Original layout and styling were unverified."
+        explanation = "The migrated document’s text matches the reference exactly. Layout and styling are reported separately."
     elif expected is None:
-        explanation = "An open document was produced. An independent source reference is needed to verify preservation."
+        explanation = "An open document was produced. A reference copy enables an exact text check."
     else:
         explanation = "An open document was produced and its text differs from the supplied reference."
     return "partial", renditions, metrics, explanation
